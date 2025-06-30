@@ -2,14 +2,14 @@
 
 WordPress開発におけるjs/cssファイルから依存関係情報を抽出するためのツールセットです。
 
-[日本語（Japanese）](https://github.com/kuno1/grab-deps/wiki/README-ja)も利用可能です。
+[日本語（Japanese）](https://github.com/kuno1/grab-deps/wiki/README-ja)でも利用可能です。
 
 [![TEST](https://github.com/kuno1/grab-deps/actions/workflows/npm.yml/badge.svg)](https://github.com/kuno1/grab-deps/actions/workflows/npm.yml)
 
-このライブラリは`wp-dependencies.json`をダンプし、js/cssに関する依存関係とパス情報を含みます。
+このライブラリは、js/cssに関する依存関係とパス情報を含む `wp-dependencies.json` をダンプします。
 
 - PHPファイルから依存関係を指定する必要はありません。
-- アセットの登録およびキューに追加を自動化できます。
+- アセットの登録とエンキューを自動化できます。
 
 ## インストール
 
@@ -17,9 +17,9 @@ WordPress開発におけるjs/cssファイルから依存関係情報を抽出�
 npm install @kunoichi/grab-deps
 ```
 
-## 使用法
+## 使用方法
 
-テーマやプラグインのディレクトリ構造が以下のようになっていると仮定します。
+あなたのテーマ/プラグインのディレクトリ構造が以下のようだと仮定します。
 
 ```bash
 assets
@@ -29,12 +29,12 @@ assets
   - style.css
 ```
 
-[package.json](https://docs.npmjs.com/misc/scripts)のnpmスクリプトまたは[gulpfile.js](https://gulpjs.com/)に以下のタスクを定義します。
+以下のタスクをあなたの[npmスクリプト](https://docs.npmjs.com/misc/scripts)または[gulpfile.js](https://gulpjs.com/)に定義します。
 
-### NPMスクリプト
+### NPM スクリプト
 
 バージョン2.0.0以降、CLIインターフェースが利用可能です。
-[@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts)でJavaScriptをトランスパイルする必要がある場合は、依存関係を追加してください。
+[@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts)を使用してJavaScriptのトランスパイルが必要な場合は、依存関係を追加します。
 
 ```json
 {
@@ -49,7 +49,7 @@ assets
 }
 ```
 
-`grab-deps-image 'test/src/images/**/*.{jpg,png,gif,svg}' test/dist/images`も利用可能です。詳細はピア依存関係を参照してください。
+`grab-deps-image 'test/src/images/**/*.{jpg,png,gif,svg}' test/dist/images` も利用可能です。詳細についてはピア依存関係を参照してください。
 
 ### Gulp
 
@@ -64,23 +64,23 @@ gulp.task('dump', function(done) {
   done();
 });
 
-// アセットディレクトリをウォッチします。
+// アセットディレクトリを監視。
 gulp.task('watch', function() {
-  // アセットの変更をウォッチしてダンプします。
+  // アセットの変更を監視し、ダンプします。
   gulp.watch(['assets/**/*.css', 'assets/**/*.js'], gulp.task('dump'));
 });
 ```
 
-これでアセットディレクトリで行ったどんな変更でも、最新のダンプ情報を取得できます。
+これで、アセットディレクトリに対する変更に応じて、更新されたダンプ情報を取得できます。
 
 ## WordPressでのアセットの登録
 
-テーマフォルダに`assets/js/app.js`があると仮定します。
+あなたのテーマフォルダに`assets/js/app.js`があると仮定します。
 ライセンスコメントに@paramsを追加します。
 
 ```js
 /*!
- * 私のプラグインのメイン JS
+ * My Plugin main JS
  * 
  * @handle my-plugin-app
  * @version 2.1.0
@@ -90,7 +90,11 @@ gulp.task('watch', function() {
 console.log('このスクリプトはjQuery Masonryを実行します。');
 ```
 
-これで、設定ファイル`wp-dependencies.json`を以下のように取得できます。
+ライセンスコメントに@paramsを追加した後、前に設定したスクリプトを実行します。
+```
+npm run dump
+```
+これにより、次のような設定ファイル`wp-dependencies.json`が得られます。
 
 ```json
 [
@@ -99,7 +103,7 @@ console.log('このスクリプトはjQuery Masonryを実行します。');
     "version": "2.1.0",
     "path": "assets/js/app.js",
     "hash": "5e84fd5b5817a6397aeef4240afeb97a",
-    "deps": [ "jquery", "jquery-masonry", "wp-i18n" ],
+    "deps": ["jquery", "jquery-masonry", "wp-i18n"],
     "ext": "js",
     "footer": true,
     "media": "all"
@@ -110,52 +114,52 @@ console.log('このスクリプトはjQuery Masonryを実行します。');
 これで、PHPを通じてアセットを一括登録できます。
 
 ```php
-// このコードはテーマのfunctions.phpにあります。
+// このコードはあなたのテーマのfunctions.php内にあります
 add_action('init', function() {
-    // 配列として設定を読み込みます。
+    // 配列として設定をロードします。
     $settings = json_decode(file_get_contents(__DIR__ . '/wp-dependencies.json'), true);
     // 各設定を登録します。
     foreach ($settings as $setting) {
         $handle  = $setting['handle'];
-        $version = $setting['hash']; // @versionを指定することもできます
+        $version = $setting['hash']; // @versionも指定できます
         $url     = get_template_directory_uri() . '/' . $setting['path'];
         if ('js' === $setting['ext']) {
             // JavaScriptを登録します。
             $script_setting = [
-            	'in_footer' => $setting['footer'],
+                'in_footer' => $setting['footer'],
             ];
             if (in_array($setting['strategy'], ['async', 'defer'], true)) {
-            	$script_setting['strategy'] = $setting['strategy'];
+                $script_setting['strategy'] = $setting['strategy'];
             }
-            wp_register_script($handle, $url, $deps, $version, $setting['footer']);
-            // ここで追加の設定が可能です。
+            wp_register_script($handle, $url, $setting['deps'], $version, $script_setting);
+            // ここで追加設定を行うことができます。
         } else {
             // これはCSSです。
-            wp_register_style($handle, $url, $deps, $version, $setting['media']); 
+            wp_register_style($handle, $url, $setting['deps'], $version, $setting['media']);
         }
     }
 });
 ```
 
-これで、`wp_enqueue_script('my-app-js')`または`wp_enqueue_style('my-blocks-alert-css')`を使って任意のスクリプト/スタイルをキューに追加できます。
+これで、`wp_enqueue_script('my-app-js')`や`wp_enqueue_style('my-blocks-alert-css')`で任意のスクリプト／スタイルをエンキューできます。
 
 ## サポートされているヘッダー情報
 
-| 名称       | デフォルト                          | タイプ    | 対象   | 可能な値          |
-|------------|-------------------------------------|-----------|--------|-------------------|
-| @version   | 0.0.0                               | 文字列   | 両方   | 1.0.0             |
-| @handle    | 拡張子なしのベースファイル名      | 文字列   | 両方   | my-script         |
-| @deps      | 空                                  | 配列     | 両方   | [jquery, my-js]   |
-| @footer    | 真                                  | ブール   | js     | trueまたはfalse   |
-| @strategy  | 空                                  | 文字列   | css    | defer, async      |
-| @media     | all                                 | 文字列   | css    | screen, print     |
-| @cssmedia  | `@media`と同じ。メディアクエリを避ける。 | 文字列   | css    | screen, print     |
+| 名前       | デフォルト                        | 型      | 対象    | 可能な値            |
+|------------|-----------------------------------|---------|---------|---------------------|
+| @version   | 0.0.0                             | 文字列  | 両方    | 1.0.0               |
+| @handle    | 拡張子なしの基本ファイル名       | 文字列  | 両方    | my-script           |
+| @deps      | 空                                | 配列    | 両方    | [jquery, my-js]     |
+| @footer    | true                              | ブール  | js      | trueまたはfalse     |
+| @strategy  | 空                                | 文字列  | css     | defer, async        |
+| @media     | all                               | 文字列  | css     | screen, print       |
+| @cssmedia  | `@media`と同じ。メディアクエリを回避する | 文字列  | css     | screen, print       |
 
 > [!TIP]
-> 1. すべてのファイルには`hash`プロパティがあります。これはファイルの内容のmd5ハッシュで、`wp_register_(script|style)`の`version`引数の役に立ちます。
-> 2. CSSにメディアクエリが含まれていて、grab-depsが意図せず解析した場合、`@cssmedia`を使用して回避できます。
+> 1. すべてのファイルには`hash`プロパティがあります。これはファイルコンテンツのmd5ハッシュで、`wp_register_(script|style)`の`version`引数に役立ちます。
+> 2. CSSにメディアクエリが含まれている場合で、grab-depsが意図せずそれを解析した場合、`@cssmedia`を使用して回避できます。
 
-### JSONの例
+### JSON例
 
 ```json
 [
@@ -182,44 +186,44 @@ add_action('init', function() {
 ]
 ```
 
-### ライセンステキスト
+### ライセンス文
 
-近年、[webpack](https://webpack.js.org/plugins/terser-webpack-plugin/)などの一部のコンパイラー/トランスパイラーは、ライセンスコメントを抽出します。元が以下のような場合：
+最近、[webpack](https://webpack.js.org/plugins/terser-webpack-plugin/)などのコンパイラ/トランスパイラはライセンスコメントを抽出します。元が以下のようであれば：
 
 ```js
 /*!
- * メインアプリファイル.js
+ * Main app file.js
  *
  * @version 2.0.0
  */
 console.log('描画を開始します！');
 ```
 
-`ファイル.js`は以下のようにコンパイルされます。
+`file.js`は以下のようにコンパイルされます。
 
 ```js
 console.log('描画を開始します！');
 ```
 
-同じディレクトリに、`ファイル.js.LICENSE.txt`がエクスポートされます。
+同じディレクトリに`file.js.LICENSE.txt`がエクスポートされます。
 
 ```js
 /*!
- * メインアプリファイル.js
+ * Main app file.js
  *
  * @version 2.0.0
  */
 ```
 
-そのような場合、`@kunoichi/grab-deps`はデフォルトで`.LICENSE.txt`形式をサポートします。`dumpSetting`の3番目の引数`suffix`で他の形式をサポートします。
+このような場合、`@kunoichi/grab-deps`はデフォルトで`.LICENSE.txt`形式をサポートします。3番目の引数`suffix`の`dumpSetting`は他の形式をサポートします。
 
 ```js
-// JSのライセンスが`app.js.txt`にある場合、
+// JSライセンスが`app.js.txt`にある場合、
 // サフィックスを設定できます。
 dumpSetting('assets', './wp-dependencies.json', '.txt');
-// ライセンスが他の形式の場合、関数を指定します。
+// ライセンスが他の形式である場合、関数を指定します。
 dumpSetting('assets', './wp-dependencies.json', function(path) {
-  // パスをあなたのlicense.txtに変換します。
+  // パスをあなたのlicense.txtに変換
   return licensePath;
 });
 ```
