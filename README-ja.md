@@ -2,11 +2,11 @@
 
 WordPress開発において、js/cssファイルから依存関係の情報を抽出するためのツールセットです。
 
-[日本語（Japanese）](https://github.com/kuno1/grab-deps/wiki/README-ja)も用意されています。
+[日本語（Japanese）](https://github.com/kuno1/grab-deps/wiki/README-ja)版もあります。
 
 このライブラリは、js/cssの依存関係とパス情報を含む `wp-dependencies.json` を出力します。
 
-- phpファイルで依存関係を指定する必要がありません。
+- phpファイルで依存関係を指定する必要がなくなります。
 - アセットの登録と読み込みを自動化できます。
 
 ## インストール
@@ -17,7 +17,7 @@ npm install @kunoichi/grab-deps
 
 ## 使い方
 
-テーマ/プラグインのディレクトリ構成が以下のようになっているとします：
+テーマ／プラグインのディレクトリ構成が以下のようになっているとします。
 
 ```bash
 assets
@@ -32,13 +32,13 @@ assets
 ### NPM Scripts
 
 バージョン2.0.0以降、CLIインターフェースが利用可能です。
-[@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) でJavaScriptをトランスパイルする必要がある場合は、依存関係に追加してください。
+`@wordpress/scripts` は（v3.3.0以降）**オプション**のpeer dependencyであり、自動ではインストールされません。`grab-deps dump` はこれがなくても動作します。`grab-deps js` でJavaScriptをトランスパイルする必要がある場合は、[@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) を依存関係に追加してください。
 
 ```json
 {
-	"dependencies": {
-		"@kunoichi/grab-deps": "^2.0.0",
-		"@wordpress/sripts": "^27.0.0"
+	"devDependencies": {
+		"@kunoichi/grab-deps": "^3.3.0",
+		"@wordpress/scripts": "^36.0.0"
 	},
 	"scripts": {
 		"dump": "grab-deps dump assets",
@@ -47,7 +47,13 @@ assets
 }
 ```
 
-`grab-deps-image 'test/src/images/**/*.{jpg,png,gif,svg}' test/dist/images` も利用可能です。詳しくはpeer dependenciesを参照してください。
+`grab-deps-image 'test/src/images/**/*.{jpg,png,gif,svg}' test/dist/images` も利用可能です。
+
+画像最適化機能はimageminパッケージに依存しています。これらは（v3.3.0以降）**オプション**のpeer dependencyであり、自動ではインストールされません。`grab-deps-image` を使う場合のみインストールしてください。
+
+```bash
+npm install --save-dev imagemin imagemin-gifsicle imagemin-jpegtran imagemin-pngquant imagemin-svgo
+```
 
 ### Gulp
 
@@ -69,7 +75,7 @@ gulp.task( 'watch', function () {
 } );
 ```
 
-これで、assetsディレクトリにどんな変更を加えても、最新のダンプ情報を取得できます。
+これで、assetsディレクトリにどのような変更を加えても、最新のダンプ情報を取得できます。
 
 ## WordPressでアセットを登録する
 
@@ -92,7 +98,7 @@ console.log( 'This script runs jQuery Masonry.' );
 ```
 npm run dump
 ```
-すると、次のような設定ファイル `wp-dependencies.json` が得られます。
+すると、以下のような設定ファイル `wp-dependencies.json` が得られます。
 
 
 ```json
@@ -144,22 +150,22 @@ add_action( 'init', function() {
 } );
 ```
 
-これで、`wp_enqueue_script( 'my-app-js' )` や `wp_enqueue_style( 'my-blocks-alert-css' )` で任意のスクリプト/スタイルを読み込めます。
+これで、`wp_enqueue_script( 'my-app-js' )` や `wp_enqueue_style( 'my-blocks-alert-css' )` で任意のスクリプト／スタイルを読み込めます。
 
-## ES Moduleサポート（v3.0.0以降）
+## ES Moduleサポート（v3.0.0+）
 
-バージョン3.0.0以降、grab-depsはES Module形式をサポートし、グローバル登録コードを自動生成します。この機能により、WordPressとの互換性を保ちながらモダンなJavaScriptモジュールを書くことができます。
+バージョン3.0.0以降、grab-depsはグローバル登録コードの自動生成を伴うES Module形式をサポートしています。この機能により、WordPressとの互換性を保ちながらモダンなJavaScriptモジュールを書くことができます。
 
 ### メリット
 
 - **より良い開発体験**: 標準的なES Module構文で記述できます
 - **テストしやすい**: Jestなどのテストフレームワークで簡単にモックやテストができます
 - **IDEサポート**: オートコンプリート、型チェック、リファクタリングを完全にサポート
-- **単一のコードベース**: 開発/テスト（ES Modules）と本番（グローバル変数）で同じコードを使用できます
+- **単一のコードベース**: 開発／テスト（ES Modules）と本番（グローバル変数）で同じコードを使えます
 
 ### 設定
 
-ファイルタイプごとの設定を `package.json` に追加します：
+ファイルタイプごとの設定を `package.json` に追加します。
 
 ```json
 {
@@ -178,7 +184,7 @@ add_action( 'init', function() {
 }
 ```
 
-後方互換性のため旧形式も使用できますが、新しいファイルタイプ別の形式を推奨します：
+後方互換性のため旧形式も引き続き使用できますが、新しいファイルタイプ別の形式を推奨します。
 
 ```json
 {
@@ -202,9 +208,9 @@ add_action( 'init', function() {
 | `css.autoHandleGeneration` | いいえ | フォルダ構成に基づいてCSSのハンドル名を自動生成 |
 | `js.globalExportGeneration` | いいえ | ES modules用のグローバル登録コードを生成 |
 
-### ES Modulesの記述
+### ES Modulesを書く
 
-JavaScriptを標準的なES Module形式で記述します：
+JavaScriptを標準的なES Module形式で記述します。
 
 ```javascript
 // src/utils/date.js
@@ -234,9 +240,9 @@ export default {
 };
 ```
 
-### 名前空間インポートの使用
+### 名前空間インポートを使う
 
-設定した名前空間を使ってモジュールをインポートします：
+設定した名前空間を使ってモジュールをインポートします。
 
 ```javascript
 // src/app.js
@@ -263,16 +269,16 @@ export const getAppVersion = () => {
 
 ### 生成される出力
 
-`grab-deps dump` を実行すると、ツールは以下を行います：
+`grab-deps dump` を実行すると、ツールは以下を行います。
 
 1. フォルダ構成に基づいて**ハンドル名を自動生成**:
    - `src/utils/date.js` → `mylib-utils-date`
    - `src/app.js` → `mylib-app`
 
 2. 名前空間インポートから**依存関係を自動検出**:
-   - `@mylib/utils/date` → `mylib-utils-date` を依存関係に
+   - `@mylib/utils/date` → `mylib-utils-date` への依存
 
-3. ブラウザ互換性のために**グローバル登録コードを生成**:
+3. ブラウザ互換性のための**グローバル登録コードを生成**:
 
 ```javascript
 // Auto-generated global registration code
@@ -319,7 +325,7 @@ window.mylib.utils.date.default = window.mylib.utils.date.default || {};
 
 ### WordPressとの統合
 
-生成されたグローバル登録コードをWordPressのテーマ/プラグインに含めることで、ES modulesをグローバル変数として利用できるようになります：
+生成されたグローバル登録コードをWordPressのテーマ／プラグインに組み込むことで、ES modulesをグローバル変数として利用できるようになります。
 
 ```php
 // In your theme/plugin
@@ -347,29 +353,29 @@ add_action('wp_enqueue_scripts', function() {
 ### 開発ワークフロー
 
 1. **ES Modulesを書く**: 標準的な `export`/`import` 構文を使用
-2. **テストを実行**: JestなどのテストフレームワークをES modulesに直接使用
+2. **テストを実行**: JestなどのテストフレームワークをES modulesに対して直接使用
 3. **本番用にビルド**: `grab-deps` がWordPress互換のグローバル変数を生成
-4. **デプロイ**: WordPressがグローバル登録コード付きでスクリプトを読み込む
+4. **デプロイ**: WordPressがグローバル登録コード付きでスクリプトを読み込み
 
-このアプローチにより、ES modulesによるモダンな開発体験と、グローバル変数によるWordPress互換性の両方の利点を得られます。
+このアプローチにより、ES modulesによるモダンな開発体験と、グローバル変数によるWordPress互換性という両方の利点を得られます。
 
 ## 高度な機能
 
 ### @wordpress/scripts統合によるJavaScriptコンパイル
 
-`grab-deps js` コマンドは、webpack.config.jsを活用した高度な処理により、@wordpress/scriptsの機能を拡張する高度なJavaScriptコンパイル機能を提供します。
+`grab-deps js` コマンドは、webpack.config.jsを活用した拡張処理により、@wordpress/scriptsの機能を上書きする高度なJavaScriptコンパイル機能を提供します。
 
 **主な機能:**
-- **ES6 export問題の解決**: ES6のexportのみのファイルがコンパイル後に空になる問題を自動的に処理（Issue #42の修正）
+- **ES6エクスポート問題の解決**: ES6エクスポートのみのファイルがコンパイル後に空になる問題を自動的に処理（Issue #42の修正）
 - **グローバル登録コードの生成**: ES modulesをグローバルにアクセス可能な変数に変換
-- **Jest環境のサポート**: Node.jsとブラウザの互換性のために `globalThis` を使用
+- **Jest環境のサポート**: Node.jsとブラウザの両方に対応するため `globalThis` を使用
 - **依存関係の自動検出**: asset.phpファイルから依存関係を抽出
-- **階層的なディレクトリ処理**: ソースディレクトリの構成を維持
-- **改善された名前空間構造**: ファイル名を含まない、直接的なコンポーネントアクセス
+- **階層ディレクトリ処理**: ソースのディレクトリ構成を維持
+- **改善された名前空間構造**: ファイル名を含まない、コンポーネントへの直接アクセス
 
 #### 必要なwebpack.config.jsの設定
 
-**⚠️ 重要**: ES moduleの変換とグローバル登録を有効にするには、プロジェクトの `webpack.config.js` を設定する必要があります：
+**⚠️ 重要**: ES moduleの変換とグローバル登録を有効にするには、プロジェクトの `webpack.config.js` を設定する必要があります。
 
 **オプション1: シンプルな設定（推奨）**
 ```javascript
@@ -423,7 +429,7 @@ module.exports = {
 
 #### 名前空間構造
 
-新しい名前空間構造では、コンポーネントへのアクセスをすっきりさせるためにファイル名を除外しています：
+新しい名前空間構造では、ファイル名を除外してコンポーネントにすっきりとアクセスできます。
 
 ```javascript
 // File: src/js/utils.js
@@ -441,7 +447,7 @@ mylib.components.Modal();
 
 #### Jestテストのサポート
 
-生成されるコードは `window` の代わりに `globalThis` を使用するため、JestやほかのNode.jsテスト環境と互換性があります：
+生成されるコードは `window` の代わりに `globalThis` を使用するため、JestやほかのNode.jsテスト環境と互換性があります。
 
 ```javascript
 // Works in both browser and Jest/Node.js environments
@@ -452,7 +458,7 @@ globalThis.mylib.components = Object.assign(globalThis.mylib.components, {
 });
 ```
 
-コンパイル処理の詳細な技術情報については、以下を参照してください：
+コンパイル処理の詳細な技術情報については、以下を参照してください。
 📖 **[アーキテクチャドキュメント](docs/grab-deps-js-architecture.md)**
 
 ## サポートされているヘッダー情報
@@ -462,14 +468,14 @@ globalThis.mylib.components = Object.assign(globalThis.mylib.components, {
 | @version  | 0.0.0                                | String  | 両方   | 1.0.0           |
 | @handle   | 拡張子を除いたファイル名     | String  | 両方   | my-script       |
 | @deps     | 空                                | Array   | 両方   | [jquery, my-js] |
-| @footer   | True                                 | Boolean | js     | true or false   |
+| @footer   | True                                 | Boolean | js     | true または false   |
 | @strategy | 空                                | String  | css    | defer,async     |
 | @media    | all                                  | String  | css    | screen, print   |
 | @cssmedia | `@media` と同じ。メディアクエリとの衝突を回避。 | String  | css    | screen, print   |
 
 > [!TIP]
 > 1. すべてのファイルに `hash` プロパティが付与されます。これはファイル内容のmd5ハッシュで、`wp_register_(script|style)` の `version` 引数に使うと便利です。
-> 2. CSSにメディアクエリが含まれていて、grab-depsが意図せずそれを解析してしまう場合は、`@cssmedia` を使って回避できます。
+> 2. CSSにメディアクエリが含まれており、grab-depsが意図せずそれを解析してしまう場合は、`@cssmedia` を使って回避できます。
 
 
 ### JSONの例
@@ -501,7 +507,7 @@ globalThis.mylib.components = Object.assign(globalThis.mylib.components, {
 
 ### ライセンステキスト
 
-最近では、[webpack](https://webpack.js.org/plugins/terser-webpack-plugin/) のような一部のコンパイラ/トランスパイラがライセンスコメントを抽出します。元のコードが以下のような場合：
+最近では、[webpack](https://webpack.js.org/plugins/terser-webpack-plugin/) のような一部のコンパイラ／トランスパイラがライセンスコメントを抽出します。元のファイルが以下のような場合:
 
 ```js
 /*!
@@ -512,7 +518,7 @@ globalThis.mylib.components = Object.assign(globalThis.mylib.components, {
 console.log( 'Start rendering!' );
 ```
 
-`file.js` は以下のようにコンパイルされます：
+`file.js` は以下のようにコンパイルされます。
 
 ```js
 console.log('Start rendering!');
@@ -528,7 +534,7 @@ console.log('Start rendering!');
  */
 ```
 
-このような場合でも、`@kunoichi/grab-deps` はデフォルトで `.LISENCE.txt` 形式をサポートします。`dumpSetting` の第3引数 `suffix` で他の形式にも対応できます。
+このような場合、`@kunoichi/grab-deps` はデフォルトで `.LISENCE.txt` 形式をサポートします。`dumpSetting` の第3引数 `suffix` で他の形式にも対応できます。
 
 ```js
 // If your JS license will be in `app.js.txt`,
