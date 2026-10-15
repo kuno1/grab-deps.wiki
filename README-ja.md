@@ -1,15 +1,13 @@
 # @kunoichi/grab-deps
 
-WordPress開発におけるjs/cssファイルから依存関係情報を抽出するためのツールセットです。
+WordPress開発において、js/cssファイルから依存関係の情報を抽出するためのツールセットです。
 
-[日本語（Japanese）](https://github.com/kuno1/grab-deps/wiki/README-ja)も利用可能です。
+[日本語（Japanese）](https://github.com/kuno1/grab-deps/wiki/README-ja)も用意されています。
 
-[![TEST](https://github.com/kuno1/grab-deps/actions/workflows/npm.yml/badge.svg)](https://github.com/kuno1/grab-deps/actions/workflows/npm.yml)
+このライブラリは、js/cssの依存関係とパス情報を含む `wp-dependencies.json` を出力します。
 
-このライブラリは`wp-dependencies.json`をダンプし、js/cssに関する依存関係とパス情報を含みます。
-
-- phpファイルから依存関係を指定する必要はありません。
-- アセットの登録とエンキューを自動化することができます。
+- phpファイルで依存関係を指定する必要がありません。
+- アセットの登録と読み込みを自動化できます。
 
 ## インストール
 
@@ -17,9 +15,9 @@ WordPress開発におけるjs/cssファイルから依存関係情報を抽出�
 npm install @kunoichi/grab-deps
 ```
 
-## 使用法
+## 使い方
 
-あなたのテーマ/pluginのディレクトリ構造が以下のようになっていると仮定します：
+テーマ/プラグインのディレクトリ構成が以下のようになっているとします：
 
 ```bash
 assets
@@ -29,53 +27,53 @@ assets
   - style.css
 ```
 
-以下のタスクをあなたの[npmスクリプト](https://docs.npmjs.com/misc/scripts)または[gulpfile.js](https://gulpjs.com/)に定義します。
+[npm scripts](https://docs.npmjs.com/misc/scripts) または [gulpfile.js](https://gulpjs.com/) に以下のタスクを定義します。
 
-### NPMスクリプト
+### NPM Scripts
 
 バージョン2.0.0以降、CLIインターフェースが利用可能です。
-[@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts)を使ってJavaScriptをトランスパイルする必要がある場合は、依存関係を追加してください。
+[@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) でJavaScriptをトランスパイルする必要がある場合は、依存関係に追加してください。
 
 ```json
 {
 	"dependencies": {
 		"@kunoichi/grab-deps": "^2.0.0",
-		"@wordpress/scripts": "^27.0.0"
+		"@wordpress/sripts": "^27.0.0"
 	},
 	"scripts": {
 		"dump": "grab-deps dump assets",
 		"transpile": "grab-deps js src/js assets/js"
-	}
+  }
 }
 ```
 
-`grab-deps-image 'test/src/images/**/*.{jpg,png,gif,svg}' test/dist/images`も利用できます。詳細はピア依存関係を参照してください。
+`grab-deps-image 'test/src/images/**/*.{jpg,png,gif,svg}' test/dist/images` も利用可能です。詳しくはpeer dependenciesを参照してください。
 
 ### Gulp
 
 ```js
 // gulpfile.js
-const gulp = require('gulp');
+const gulp = require( 'gulp' );
 const { dumpSetting } = require('@kunoichi/grab-deps');
 
-// ダンプタスク。
-gulp.task('dump', function(done) {
-  dumpSetting('assets');
+// Dump task.
+gulp.task( 'dump', function( done ) {
+  dumpSetting( 'assets' );
   done();
-});
+} );
 
-// アセットディレクトリを監視する。
-gulp.task('watch', function() {
-  // アセットの変更を監視し、ダンプする。
-  gulp.watch(['assets/**/*.css', 'assets/**/*.js'], gulp.task('dump'));
-});
+// Watch assets directory.
+gulp.task( 'watch', function () {
+  // Watch assets change and dump.
+  gulp.watch( [ 'assets/**/*.css', 'assets/**/*.js' ], gulp.task( 'dump' ) );
+} );
 ```
 
-これで、アセットディレクトリに行った変更に応じて、更新されたダンプ情報を取得できます。
+これで、assetsディレクトリにどんな変更を加えても、最新のダンプ情報を取得できます。
 
 ## WordPressでアセットを登録する
 
-テーマフォルダに`assets/js/app.js`があると仮定します。
+テーマフォルダに `assets/js/app.js` があるとします。
 ライセンスコメントに@paramsを追加します。
 
 ```js
@@ -87,14 +85,15 @@ gulp.task('watch', function() {
  * @footer false
  * @deps jquery, jquery-masonry, wp-i18n
  */
-console.log('このスクリプトはjQuery Masonryを実行します。');
+console.log( 'This script runs jQuery Masonry.' );
 ```
 
-@paramsをライセンスコメントに追加した後、前に設定したスクリプトを実行します。
+ライセンスコメントに@paramsを追加したら、先ほど設定したスクリプトを実行します。
 ```
 npm run dump
 ```
-そうすると、以下のような設定ファイル`wp-dependencies.json`が得られます。
+すると、次のような設定ファイル `wp-dependencies.json` が得られます。
+
 
 ```json
 [
@@ -103,7 +102,7 @@ npm run dump
     "version": "2.1.0",
     "path": "assets/js/app.js",
     "hash": "5e84fd5b5817a6397aeef4240afeb97a",
-    "deps": ["jquery", "jquery-masonry", "wp-i18n"],
+    "deps": [ "jquery", "jquery-masonry", "wp-i18n" ],
     "ext": "js",
     "footer": true,
     "media": "all"
@@ -111,54 +110,56 @@ npm run dump
 ]
 ```
 
-これで、phpを通じてアセットを一括登録できます。
+これで、phpからアセットを一括登録できます。
 
 ```php
-// このコードはあなたのテーマのfunctions.phpに入ります
-add_action('init', function() {
-    // 設定を配列として読み込む。
-    $settings = json_decode(file_get_contents(__DIR__ . '/wp-dependencies.json'), true);
-    // 各設定を登録する。
-    foreach ($settings as $setting) {
+// This code is in your theme's functions.php
+add_action( 'init', function() {
+    // Load setting as array.
+    $settings = json_decode( file_get_contents( __DIR__ . '/wp-dependencies.json' ), true );
+    // Register each setting.
+    foreach ( $settings as $setting ) {
         $handle  = $setting['handle'];
-        $version = $setting['hash']; // @versionを指定することもできます
+        $version = $setting['hash']; // You can also specify @version
         $url     = get_template_directory_uri() . '/' . $setting['path'];
-        if ('js' === $setting['ext']) {
-            // JavaScriptを登録する。
+        if ( 'js' === $setting['ext'] ) {
+            // Register JavaScript.
             $script_setting = [
             	'in_footer' => $setting['footer'],
             ];
-            if (in_array($setting['strategy'], ['async', 'defer'], true)) {
+            if ( in_array( $setting['strategy'], [ 'async', 'defer' ], true ) ) {
             	$script_setting['strategy'] = $setting['strategy'];
             }
-            wp_register_script($handle, $url, $setting['deps'], $version, $script_setting);
-            // ここで追加の設定も行えます。
-			// 例えば、スクリプトの翻訳を設定します。
-			if (in_array('wp-i18n', $setting['deps'], true)) {
-				wp_set_script_translation();
-			}
+            wp_register_script( $handle, $url, $setting['deps'], $version, $script_setting );
+            // You can do extra settings here.
+						// For example, set script translation.
+						if ( in_array( 'wp-i18n', $setting['deps'], true ) ) {
+							wp_set_script_translation();
+						}
         } else {
-            // これはCSSです。
-            wp_register_style($handle, $url, $setting['deps'], $version, $setting['media']);
+            // This is CSS.
+            wp_register_style( $handle, $url, $setting['deps'], $version, $setting['media'] ); 
         }
     }
-});
+} );
 ```
 
-これで、`wp_enqueue_script('my-app-js')`または`wp_enqueue_style('my-blocks-alert-css')`を使って、好きなスクリプト/スタイルをエンキューできます。
+これで、`wp_enqueue_script( 'my-app-js' )` や `wp_enqueue_style( 'my-blocks-alert-css' )` で任意のスクリプト/スタイルを読み込めます。
 
-## ESモジュールサポート (v3.0.0+)
+## ES Moduleサポート（v3.0.0以降）
 
-バージョン3.0.0以降、grab-depsは自動グローバル登録コード生成を伴うESモジュールフォーマットをサポートしています。この機能を用いることで、WordPressとの互換性を保持しながらモダンなJavaScriptモジュールを書くことができます。
+バージョン3.0.0以降、grab-depsはES Module形式をサポートし、グローバル登録コードを自動生成します。この機能により、WordPressとの互換性を保ちながらモダンなJavaScriptモジュールを書くことができます。
 
-### 利点
+### メリット
 
-- **より良い開発体験**: 標準のESモジュール構文で記述
-- **テストフレンドリー**: Jestや他のテストフレームワークを用いた簡単なモッキングとテスト
-- **IDEサポート**: 完全なオートコンプリート、タイプチェック、リファクタリングサポート
-- **単一コードベース**: 開発/テスト（ESモジュール）と本番（グローバル変数）で同じコードを使用
+- **より良い開発体験**: 標準的なES Module構文で記述できます
+- **テストしやすい**: Jestなどのテストフレームワークで簡単にモックやテストができます
+- **IDEサポート**: オートコンプリート、型チェック、リファクタリングを完全にサポート
+- **単一のコードベース**: 開発/テスト（ES Modules）と本番（グローバル変数）で同じコードを使用できます
 
 ### 設定
+
+ファイルタイプごとの設定を `package.json` に追加します：
 
 ```json
 {
@@ -177,7 +178,7 @@ add_action('init', function() {
 }
 ```
 
-レガシー互換性のために、古いフォーマットも使用可能ですが、新しいファイルタイプ特有のフォーマットを推奨します。
+後方互換性のため旧形式も使用できますが、新しいファイルタイプ別の形式を推奨します：
 
 ```json
 {
@@ -193,22 +194,22 @@ add_action('init', function() {
 #### 設定オプション
 
 | オプション | 必須 | 説明 |
-|------------|------|------|
-| `namespace` | はい | ライブラリの名前空間プレフィックス（例: `@mylib/utils/date` のための"mylib"） |
-| `js.srcDir` | いいえ | JavaScriptソースディレクトリ（デフォルト: "src"） |
-| `css.srcDir` | いいえ | CSSソースディレクトリ（デフォルト: "src"） |
-| `js.autoHandleGeneration` | いいえ | フォルダ構造に基づいてJSハンドル名を自動生成 |
-| `css.autoHandleGeneration` | いいえ | フォルダ構造に基づいてCSSハンドル名を自動生成 |
-| `js.globalExportGeneration` | いいえ | ESモジュール用のグローバル登録コードを生成 |
+|--------|----------|-------------|
+| `namespace` | はい | ライブラリの名前空間プレフィックス（例: `@mylib/utils/date` の場合は "mylib"） |
+| `js.srcDir` | いいえ | JavaScriptのソースディレクトリ（デフォルト: "src"） |
+| `css.srcDir` | いいえ | CSSのソースディレクトリ（デフォルト: "src"） |
+| `js.autoHandleGeneration` | いいえ | フォルダ構成に基づいてJSのハンドル名を自動生成 |
+| `css.autoHandleGeneration` | いいえ | フォルダ構成に基づいてCSSのハンドル名を自動生成 |
+| `js.globalExportGeneration` | いいえ | ES modules用のグローバル登録コードを生成 |
 
-### ESモジュールの作成
+### ES Modulesの記述
 
-標準ESモジュールフォーマットでJavaScriptを書く：
+JavaScriptを標準的なES Module形式で記述します：
 
 ```javascript
 // src/utils/date.js
 /*!
- * 日付ユーティリティ関数
+ * Date utility functions
  * @version 1.0.0
  */
 
@@ -240,19 +241,19 @@ export default {
 ```javascript
 // src/app.js
 /*!
- * メインアプリケーション
+ * Main application
  * @version 1.0.0
  */
 
 import { formatDate, parseDate } from '@mylib/utils/date';
-import { helper } from './helper.js';  // 相対インポートも通常通り機能します
+import { helper } from './helper.js';  // Relative imports work normally
 
 export const initApp = () => {
     const today = new Date();
-    console.log('今日:', formatDate(today));
+    console.log('Today:', formatDate(today));
     
     const parsed = parseDate('2023-01-15');
-    console.log('パースされた日付:', parsed);
+    console.log('Parsed:', parsed);
 };
 
 export const getAppVersion = () => {
@@ -260,21 +261,21 @@ export const getAppVersion = () => {
 };
 ```
 
-### 生成された出力
+### 生成される出力
 
-`grab-deps dump`を実行すると、ツールは以下を行います：
+`grab-deps dump` を実行すると、ツールは以下を行います：
 
-1. **フォルダ構造に基づいてハンドル名を自動生成**:
+1. フォルダ構成に基づいて**ハンドル名を自動生成**:
    - `src/utils/date.js` → `mylib-utils-date`
    - `src/app.js` → `mylib-app`
 
-2. **名前空間インポートから依存関係を自動検出**:
-   - `@mylib/utils/date` → `mylib-utils-date`の依存関係
+2. 名前空間インポートから**依存関係を自動検出**:
+   - `@mylib/utils/date` → `mylib-utils-date` を依存関係に
 
-3. **ブラウザ互換性のためにグローバル登録コードを生成**:
+3. ブラウザ互換性のために**グローバル登録コードを生成**:
 
 ```javascript
-// 自動生成されたグローバル登録コード
+// Auto-generated global registration code
 window.mylib = window.mylib || {};
 window.mylib.utils = window.mylib.utils || {};
 window.mylib.utils.date = Object.assign(window.mylib.utils.date || {}, {
@@ -299,7 +300,7 @@ window.mylib.utils.date.default = window.mylib.utils.date.default || {};
     "media": "all",
     "strategy": "",
     "hash": "abc123...",
-    "globalRegistration": "// グローバル登録コードここに..."
+    "globalRegistration": "// Global registration code here..."
   },
   {
     "handle": "mylib-app",
@@ -311,22 +312,22 @@ window.mylib.utils.date.default = window.mylib.utils.date.default || {};
     "media": "all",
     "strategy": "",
     "hash": "def456...",
-    "globalRegistration": "// グローバル登録コードここに..."
+    "globalRegistration": "// Global registration code here..."
   }
 ]
 ```
 
-### WordPress統合
+### WordPressとの統合
 
-生成されたグローバル登録コードは、WordPressテーマ/プラグインに含めることでESモジュールをグローバル変数として利用可能にします。
+生成されたグローバル登録コードをWordPressのテーマ/プラグインに含めることで、ES modulesをグローバル変数として利用できるようになります：
 
 ```php
-// あなたのテーマ/プラグインで
+// In your theme/plugin
 add_action('wp_enqueue_scripts', function() {
     $settings = json_decode(file_get_contents(__DIR__ . '/wp-dependencies.json'), true);
     
     foreach ($settings as $setting) {
-        // 通常通りスクリプトを登録
+        // Register the script normally
         wp_register_script(
             $setting['handle'],
             get_template_directory_uri() . '/' . $setting['path'],
@@ -335,7 +336,7 @@ add_action('wp_enqueue_scripts', function() {
             ['in_footer' => $setting['footer']]
         );
         
-        // グローバル登録コードが利用可能であれば追加
+        // Add global registration code if available
         if (!empty($setting['globalRegistration'])) {
             wp_add_inline_script($setting['handle'], $setting['globalRegistration'], 'after');
         }
@@ -345,44 +346,44 @@ add_action('wp_enqueue_scripts', function() {
 
 ### 開発ワークフロー
 
-1. **ESモジュールを作成**: 標準の`export`/`import`構文を使用
-2. **テストを実行**: Jestや他のテストフレームワークでESモジュールに直接テスト
-3. **本番用にビルド**: `grab-deps`がWordPress互換のグローバル変数を生成
-4. **デプロイ**: WordPressがグローバル登録コードを持つスクリプトを読み込む
+1. **ES Modulesを書く**: 標準的な `export`/`import` 構文を使用
+2. **テストを実行**: JestなどのテストフレームワークをES modulesに直接使用
+3. **本番用にビルド**: `grab-deps` がWordPress互換のグローバル変数を生成
+4. **デプロイ**: WordPressがグローバル登録コード付きでスクリプトを読み込む
 
-このアプローチは、モダンな開発体験とWordPress互換性を両立させる最良の方法です。
+このアプローチにより、ES modulesによるモダンな開発体験と、グローバル変数によるWordPress互換性の両方の利点を得られます。
 
 ## 高度な機能
 
 ### @wordpress/scripts統合によるJavaScriptコンパイル
 
-`grab-deps js`コマンドは、@wordpress/scriptsの機能をオーバーライドしながら、webpack.config.jsを介して高度なJavaScriptコンパイル機能を提供します。
+`grab-deps js` コマンドは、webpack.config.jsを活用した高度な処理により、@wordpress/scriptsの機能を拡張する高度なJavaScriptコンパイル機能を提供します。
 
 **主な機能:**
-- **ES6エクスポート問題の解決**: ES6のみのエクスポートからの空のコンパイルファイルを自動的に処理（Issue #42の修正）
-- **グローバル登録コードの生成**: ESモジュールをグローバルにアクセス可能な変数に変換  
-- **Jest環境サポート**: Node.jsおよびブラウザ互換性のために`globalThis`を使用
+- **ES6 export問題の解決**: ES6のexportのみのファイルがコンパイル後に空になる問題を自動的に処理（Issue #42の修正）
+- **グローバル登録コードの生成**: ES modulesをグローバルにアクセス可能な変数に変換
+- **Jest環境のサポート**: Node.jsとブラウザの互換性のために `globalThis` を使用
 - **依存関係の自動検出**: asset.phpファイルから依存関係を抽出
-- **階層ディレクトリ処理**: ソースディレクトリ構造を維持
-- **改善された名前空間構造**: ファイル名の混乱なしにコンポーネントに直接アクセス
+- **階層的なディレクトリ処理**: ソースディレクトリの構成を維持
+- **改善された名前空間構造**: ファイル名を含まない、直接的なコンポーネントアクセス
 
-#### 必要なwebpack.config.jsのセットアップ
+#### 必要なwebpack.config.jsの設定
 
-**⚠️ 重要**: ESモジュールの変換とグローバル登録を有効にするには、プロジェクトの`webpack.config.js`を構成する必要があります。
+**⚠️ 重要**: ES moduleの変換とグローバル登録を有効にするには、プロジェクトの `webpack.config.js` を設定する必要があります：
 
-**オプション1: シンプルなセットアップ（推奨）**
+**オプション1: シンプルな設定（推奨）**
 ```javascript
-// プロジェクトルートのwebpack.config.js
+// webpack.config.js in your project root
 const grabDepsConfig = require('@kunoichi/grab-deps/webpack.config.js');
 module.exports = grabDepsConfig;
 ```
 
-**オプション2: 既存の設定の拡張**
+**オプション2: 既存の設定を拡張する**
 ```javascript
-// webpack.config.js - 既存のwebpack設定があれば
+// webpack.config.js - if you have existing webpack configuration
 const grabDepsConfig = require('@kunoichi/grab-deps/webpack.config.js');
 const yourCustomConfig = {
-  // あなたの既存のwebpack設定...
+  // Your existing webpack configuration...
 };
 
 module.exports = {
@@ -391,9 +392,9 @@ module.exports = {
 };
 ```
 
-**オプション3: 高度なユーザー向け**
+**オプション3: 上級者向け**
 ```javascript
-// webpack.config.js - 完全な制御が必要な場合
+// webpack.config.js - if you need full control
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const path = require('path');
 
@@ -402,7 +403,7 @@ module.exports = {
   module: {
     ...defaultConfig.module,
     rules: [
-      // 他のローダーの前にgrab-depsローダーを追加
+      // Add grab-deps loader before other loaders
       {
         test: /\.m?(j|t)sx?$/,
         exclude: /node_modules/,
@@ -413,7 +414,7 @@ module.exports = {
         ],
         enforce: 'pre',
       },
-      // 既存のルールをすべて含める
+      // Include all existing rules
       ...defaultConfig.module.rules,
     ],
   },
@@ -422,28 +423,28 @@ module.exports = {
 
 #### 名前空間構造
 
-新しい名前空間構造は、ファイル名を排除してクリーンなコンポーネントアクセスを実現します：
+新しい名前空間構造では、コンポーネントへのアクセスをすっきりさせるためにファイル名を除外しています：
 
 ```javascript
-// ファイル: src/js/utils.js
+// File: src/js/utils.js
 export const formatDate = (date) => date.toISOString();
-// 結果: globalThis.mylib.formatDate
+// Result: globalThis.mylib.formatDate
 
-// ファイル: src/js/components/modal.js  
+// File: src/js/components/modal.js  
 export const Modal = () => { /* ... */ };
-// 結果: globalThis.mylib.components.Modal
+// Result: globalThis.mylib.components.Modal
 
-// ブラウザ/WordPressでの使用:
+// Usage in browser/WordPress:
 mylib.formatDate(new Date());
 mylib.components.Modal();
 ```
 
-#### Jestテストサポート
+#### Jestテストのサポート
 
-生成されたコードは、テスト環境での`window`の代わりに`globalThis`を使用しているため、Jestおよび他のNode.jsテスト環境との互換性があります：
+生成されるコードは `window` の代わりに `globalThis` を使用するため、JestやほかのNode.jsテスト環境と互換性があります：
 
 ```javascript
-// ブラウザとJest/Node.js環境の両方で動作します
+// Works in both browser and Jest/Node.js environments
 globalThis.mylib = globalThis.mylib || {};
 globalThis.mylib.components = Object.assign(globalThis.mylib.components, {
     Modal: Modal,
@@ -451,26 +452,27 @@ globalThis.mylib.components = Object.assign(globalThis.mylib.components, {
 });
 ```
 
-詳細な技術情報は以下を参照してください：
+コンパイル処理の詳細な技術情報については、以下を参照してください：
 📖 **[アーキテクチャドキュメント](docs/grab-deps-js-architecture.md)**
 
-## サポートされるヘッダー情報
+## サポートされているヘッダー情報
 
-| 名前      | デフォルト                          | 型      | 対象   | 可能な値           |
-|-----------|--------------------------------------|---------|--------|---------------------|
-| @version  | 0.0.0                                | 文字列  | 両方   | 1.0.0                |
-| @handle   | 拡張子なしのベースファイル名       | 文字列  | 両方   | my-script           |
-| @deps     | 空                                  | 配列    | 両方   | [jquery, my-js]     |
-| @footer   | true                                 | ブール値 | js     | trueまたはfalse     |
-| @strategy | 空                                  | 文字列  | css    | defer,async         |
-| @media    | all                                  | 文字列  | css    | screen, print       |
-| @cssmedia | `@media`と同じ。メディアクエリは避ける。 | 文字列  | css    | screen, print       |
+| 名前      | デフォルト                              | 型    | 対象 | 指定可能な値 |
+|-----------|--------------------------------------|---------|--------|-----------------|
+| @version  | 0.0.0                                | String  | 両方   | 1.0.0           |
+| @handle   | 拡張子を除いたファイル名     | String  | 両方   | my-script       |
+| @deps     | 空                                | Array   | 両方   | [jquery, my-js] |
+| @footer   | True                                 | Boolean | js     | true or false   |
+| @strategy | 空                                | String  | css    | defer,async     |
+| @media    | all                                  | String  | css    | screen, print   |
+| @cssmedia | `@media` と同じ。メディアクエリとの衝突を回避。 | String  | css    | screen, print   |
 
 > [!TIP]
-> 1. すべてのファイルには`hash`プロパティがあります。これはファイル内容のmd5ハッシュで、`wp_register_(script|style)`の`version`引数に便利です。
-> 2. CSSにメディアクエリが含まれていて、grab-depsが意図せずそれを解析した場合は、`@cssmedia`を使用して回避できます。
+> 1. すべてのファイルに `hash` プロパティが付与されます。これはファイル内容のmd5ハッシュで、`wp_register_(script|style)` の `version` 引数に使うと便利です。
+> 2. CSSにメディアクエリが含まれていて、grab-depsが意図せずそれを解析してしまう場合は、`@cssmedia` を使って回避できます。
 
-### JSON例
+
+### JSONの例
 
 ```json
 [
@@ -499,45 +501,44 @@ globalThis.mylib.components = Object.assign(globalThis.mylib.components, {
 
 ### ライセンステキスト
 
-最近、webpackなどの一部のコンパイラ/トランスパイラはライセンスコメントを抽出しています。元が以下のような場合：
+最近では、[webpack](https://webpack.js.org/plugins/terser-webpack-plugin/) のような一部のコンパイラ/トランスパイラがライセンスコメントを抽出します。元のコードが以下のような場合：
 
 ```js
 /*!
- * メインアプリファイル.js
+ * Main app file.js
  *
  * @version 2.0.0
  */
-console.log('レンダリングを開始！');
+console.log( 'Start rendering!' );
 ```
 
-`file.js`は以下のようにコンパイルされます。
+`file.js` は以下のようにコンパイルされます：
 
 ```js
-console.log('レンダリングを開始！');
+console.log('Start rendering!');
 ```
 
-同じディレクトリに、`file.js.LICENSE.txt`がエクスポートされます。
+そして同じディレクトリに `file.js.LICENSE.txt` が出力されます。
 
 ```js
 /*!
- * メインアプリファイル.js
+ * Main app file.js
  *
  * @version 2.0.0
  */
 ```
 
-そのため、`@kunoichi/grab-deps`はデフォルトで`.LICENSE.txt`フォーマットをサポートします。`dumpSetting`の3番目の引数`suffix`は他のフォーマットをサポートします。
+このような場合でも、`@kunoichi/grab-deps` はデフォルトで `.LISENCE.txt` 形式をサポートします。`dumpSetting` の第3引数 `suffix` で他の形式にも対応できます。
 
 ```js
-// あなたのJSライセンスが`app.js.txt`にある場合、
-// サフィックスを設定できます。
-dumpSetting('assets', './wp-dependencies.json', '.txt');
-
-// あなたのライセンスが他のフォーマットである場合は、関数を指定します。
-dumpSetting('assets', './wp-dependencies.json', function(path) {
-  // ライセンス.txtへのパスを変換します
+// If your JS license will be in `app.js.txt`,
+// You can set suffix.
+dumpSetting( 'assets', './wp-dependencies.json', '.txt' );
+// If your licenses will be other format, specify function.
+dumpSetting( 'assets', './wp-dependencies.json', function( path ) {
+  // Convert path to your license.txt
   return licensePath;
-});
+} );
 ```
 
 ---
